@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Cetak struk</title>
+<style>
+body{margin:0;font:16px system-ui,sans-serif;color:#000;background:#f4f1f5}
+#alat{padding:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+button{font:600 16px system-ui,sans-serif;min-height:48px;padding:10px 18px;border-radius:14px;border:1px solid #cfc6d3;background:#fff;color:#241528}
+button.on{background:#f3e9f6;color:#76288a}button.go{background:#76288a;border-color:#76288a;color:#fff}
+#alat p{flex-basis:100%;margin:0;text-align:center;color:#5f5365}
+#struk{box-sizing:border-box;width:var(--k,58mm);margin:0 auto 24px;padding:3mm var(--p,4mm);background:#fff;font:3.1mm/1.4 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+@media print{body{background:none}#alat{display:none}#struk{margin:0}}
+</style></head><body>
+<div id="alat"><button data-k="58">Kertas 58 mm</button><button data-k="80">Kertas 80 mm</button><button class="go" id="cetak">Cetak</button><p id="ket">Pilih printer struk di jendela cetak. Setelah selesai, tutup halaman ini untuk kembali ke kasir.</p></div>
+<div id="struk"></div>
+<script>
+/* Isi struk dibaca dari bagian setelah tanda # di alamat. Bagian itu tidak dikirim ke server. */
+const $=i=>document.getElementById(i),hal=document.createElement('style');document.head.append(hal);
+let k='58';try{k=localStorage.getItem('rabaris-kertas')||k}catch{}
+const atur=x=>{k=x=='80'?'80':'58';try{localStorage.setItem('rabaris-kertas',k)}catch{}document.body.style.setProperty('--k',k+'mm');document.body.style.setProperty('--p',k=='80'?'5mm':'4mm');document.querySelectorAll('[data-k]').forEach(b=>{b.classList.toggle('on',b.dataset.k==k);b.setAttribute('aria-pressed',b.dataset.k==k)});hal.textContent=`@page{size:${k}mm ${Math.ceil($('struk').getBoundingClientRect().height/96*25.4)+8}mm;margin:0}`};
+let isi='';try{isi=new TextDecoder().decode(Uint8Array.from(atob(location.hash.slice(1).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))}catch{}
+$('struk').textContent=isi;$('struk').hidden=!isi;atur(k);
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>atur(b.dataset.k));$('cetak').onclick=()=>print();
+if(isi)setTimeout(()=>print(),400);else{$('cetak').disabled=true;$('ket').textContent='Tidak ada struk. Buka halaman ini lewat tombol Cetak di kasir.'}
+</script></body></html>
